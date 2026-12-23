@@ -20,7 +20,6 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .panel{background:var(--cream);color:var(--ink);border-radius:18px;padding:20px;margin-top:16px}
 .list{display:grid;gap:10px;margin-top:16px}
 .list button{background:var(--deep);display:flex;justify-content:space-between;align-items:center;gap:12px}
-.list button:disabled{opacity:.55;cursor:default}
 .list b.n{font-size:21px;display:block}.list small,.note{font-size:14px;color:var(--mint)}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opts button{background:#fff;color:var(--ink);border:2px solid #d9c9a3}
@@ -31,6 +30,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .row{display:flex;justify-content:space-between;gap:12px}
 details{margin-top:14px}summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:700}
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:4px 0 12px}.nums button{background:var(--deep);padding:0;text-align:center}.nums .did{background:var(--mint);color:var(--ink)}.nums [aria-current]{outline:3px solid var(--red)}
+#snd{position:absolute;top:8px;right:max(8px,calc(50% - 352px));width:48px;padding:0;background:none}#snd svg{display:block;margin:auto}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}.note a{color:inherit}
 @media(prefers-reduced-motion:reduce){#thief{transition:none}}
 </style></head><body>
 <svg id="scene" viewBox="0 0 360 150" role="img" aria-label="서버로 다가오는 너구리 도둑">
@@ -39,6 +39,7 @@ details{margin-top:14px}summary{cursor:pointer;min-height:48px;padding:12px 0;fo
 <g transform="translate(296 58)"><ellipse cx="22" cy="68" rx="32" ry="5" fill="#0a2c2d" opacity=".5"/><rect width="44" height="66" rx="6" fill="#fff3d9"/><path d="M34 0h4q6 0 6 6v54q0 6-6 6h-4Z" fill="#dcc896"/><g fill="#1b2a2a"><rect x="6" y="40" width="26" height="5" rx="2"/><rect x="6" y="50" width="26" height="5" rx="2"/><circle cx="13" cy="18" r="3"/><circle cx="26" cy="18" r="3"/><path id="mouth" d="M14 27q5 5 11 0" fill="none" stroke="#1b2a2a" stroke-width="2.5" stroke-linecap="round"/></g></g>
 <g id="thief"><g transform="translate(6 66)"><ellipse cx="30" cy="62" rx="28" ry="4" fill="#0a2c2d" opacity=".5"/><path d="M12 46Q-8 44-2 24q6 4 10 12Z" fill="#6d6a75"/><path d="M-2 24q2 1 5 5l-6 6q-1-6 1-11Z" fill="#2b2930"/><ellipse cx="28" cy="46" rx="18" ry="16" fill="#8d8a96"/><ellipse cx="32" cy="49" rx="10" ry="11" fill="#cfccd6"/><path d="M18 8l3-11 9 7ZM48 8l-3-11-9 7Z" fill="#6d6a75"/><ellipse cx="33" cy="16" rx="19" ry="16" fill="#8d8a96"/><path d="M15 15q18-10 36 0-3 10-11 8-7-4-14 0-9 2-11-8Z" fill="#2b2930"/><circle cx="25" cy="16" r="3" fill="#fff"/><circle cx="41" cy="16" r="3" fill="#fff"/><circle cx="26" cy="16" r="1.4"/><circle cx="42" cy="16" r="1.4"/><ellipse cx="33" cy="25" rx="3" ry="2.2" fill="#2b2930"/><path d="M4 34q10-8 14 4l-2 18q-16 2-14-10Z" fill="#f2545b"/><rect x="18" y="58" width="9" height="5" rx="2" fill="#2b2930"/><rect x="32" y="58" width="9" height="5" rx="2" fill="#2b2930"/></g></g>
 </svg>
+<button id="snd" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path class="on" d="M15.5 9q2.5 3 0 6M18.5 6.5q4.5 5.5 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
 <main id="app" aria-live="polite"><h1 style="margin-top:20px">너구리 막기</h1><p>불러오는 중입니다.</p></main>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -60,7 +61,24 @@ const start=(ids,stage,weak)=>{S={view:'play',stage,weak,queue:mix(ids),life:LIF
 const rate=c=>c.bad/(c.ok+c.bad);
 const weakest=()=>Object.keys(P.cards).filter(i=>Q[i]&&P.cards[i].bad&&P.cards[i].box<2).sort((a,b)=>rate(P.cards[b])-rate(P.cards[a])||P.cards[b].bad-P.cards[a].bad);
 const sum=qs=>qs.reduce((a,q)=>{const c=P.cards[q[0]];if(c){a.ok+=c.ok;a.bad+=c.bad}return a},{ok:0,bad:0});
-const isOpen=i=>!i||stages[i-1].g!==stages[i].g||!!P.stages[stages[i-1].id];
+
+const VOL=.3,MUTE=KEY+'-mute';let ctx=null,out=null,kit=null,hz=null,ready=null,mute=false,was={};
+try{mute=!!localStorage.getItem(MUTE)}catch{}
+const load=()=>ready??=(async()=>{try{const m=await import('./js/sfx.js');ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=VOL;out.connect(ctx.destination);const k=m.createSfx(ctx,out);hz=i=>m.note(m.keyHz('C'),i)*2;document.addEventListener('visibilitychange',()=>{if(document.hidden)ctx.suspend()});await k.ready;kit=k}catch{$('snd').hidden=true}})();
+const SOUND={
+  tap:t=>kit.bell(hz(7),t,{vol:.15,dur:.5}),
+  click:t=>kit.play('uiClick',t,{vol:.5}),
+  open:t=>kit.play('pageOpen',t,{vol:.6}),
+  flip:t=>kit.play('pageFlip',t,{vol:.5}),
+  right:t=>{const n=Math.min(S.total-S.queue.length,7);[0,2].forEach((i,k)=>kit.bell(hz(n+i),t+k*.1,{vol:.3,dur:.9}))},
+  wrong:t=>{kit.play('thud',t,{vol:.4});[.15,.3,.45].forEach(d=>kit.step(t+d,{vol:.5}))},
+  won:t=>{[0,2,3,5,7].forEach((i,k)=>kit.bell(hz(i),t+k*.12,{vol:.3,dur:1.6}));kit.jingle(t+.5,{vol:.25,dur:1.4})},
+  lost:t=>{kit.play('click',t,{vol:.5});kit.play('thud',t+.25,{vol:.5,rate:.8})}
+};
+// 시간 종료처럼 누르지 않고 바뀐 화면은, 소리가 멈춰 있으면 건너뛴다. 걸어 두면 다음에 누를 때 뒤늦게 난다
+const sound=k=>{if(!kit||mute)return;if(ctx.state!=='running'){if(navigator.userActivation?.isActive===false)return;ctx.resume()}SOUND[k](ctx.currentTime+.02)};
+// 모의고사는 답을 골라도 맞았는지 소리로 알 수 없게 한다
+const cue=()=>{const v=S.view,same=was.v===v;sound(v==='home'?'click':v==='learn'?(same?'flip':'open'):v==='play'?(S.pick===null?(same?'flip':'tap'):S.pick?'wrong':'right'):v==='exam'?(!same?'tap':was.at===S.at?'click':'flip'):v==='score'?(S.pass?'won':'lost'):v==='weak'?'tap':v);was={v,at:S.at}};
 
 function home(){
   thief(0);const d=due(),groups=[...new Set(stages.map(s=>s.g))],known=Object.values(P.cards).filter(c=>c.box>1).length;
@@ -68,12 +86,12 @@ function home(){
   ${d.length?`<button class="go" id="review">오늘 복습 ${d.length}문제</button>`:''}
   ${Object.keys(P.cards).length?'<div class="list"><button id="weak"><span><b class="n">내 약점</b><small>과목별 정답률과 자주 틀리는 단계</small></span><small>보기</small></button></div>':''}
   <div class="bar"><span>막은 단계 ${stages.filter(s=>P.stages[s.id]).length}/${stages.length}</span><span>익힌 문제 ${known}/${Object.keys(Q).length}</span></div>
-  ${groups.map(g=>`<h2 style="margin-top:28px">${esc(g)}</h2><div class="list">${stages.map((s,i)=>{if(s.g!==g)return"";const open=isOpen(i),c=P.stages[s.id];return`<button data-s="${i}" ${open?'':'disabled'}><span><b class="n">${esc(s.name)}</b><small>${esc(s.sub)}</small></span><small>${c?(c.miss?'막음':'완벽하게 막음'):open?'도전':'잠김'}</small></button>`}).join('')}</div>`).join('')}
+  ${groups.map(g=>`<h2 style="margin-top:28px">${esc(g)}</h2><div class="list">${stages.map((s,i)=>{if(s.g!==g)return"";const c=P.stages[s.id];return`<button data-s="${i}"><span><b class="n">${esc(s.name)}</b><small>${esc(s.sub)}</small></span><small>${c?(c.miss?'막음':'완벽하게 막음'):'도전'}</small></button>`}).join('')}</div>`).join('')}
   <h2 style="margin-top:28px">기출식 모의고사</h2><p class="note">자주 나오는 유형으로 새로 쓴 문제입니다. 제출해야 채점합니다. 다섯 과목 평균 60점, 과목마다 40점 이상이면 합격입니다.</p>
   <div class="list"><button id="full"><span><b class="n">실전 모의고사</b><small>다섯 과목 ${FULL.n}문제, ${FULL.min}분</small></span><small>${P.exams.full?`최근 ${P.exams.full.last}점 ${P.exams.full.pass?'합격':'불합격'}, 최고 ${P.exams.full.best}점`:'시험 보기'}</small></button></div>
   <p class="note">과목별 시험은 20문제, 30분입니다.</p><div class="list">${exams.map((x,i)=>{const r=P.exams[x.id];return`<button data-e="${i}"><b class="n">${esc(x.g)}</b><small>${r?`최근 ${r.last}점, 최고 ${r.best}점`:'시험 보기'}</small></button>`}).join('')}</div>
   ${install?'<button class="go" id="install">홈 화면에 앱으로 설치</button>':''}
-  <p class="note" id="saved">${saved}</p>`;
+  <p class="note" id="saved">${saved}</p><p class="note"><a href="https://github.com/AwesomeYelim/raccoon-quiz#효과음-출처">효과음: InspectorJ (freesound.org) CC BY 4.0, Kenney CC0</a></p>`;
   if($('weak'))$('weak').onclick=()=>{S={view:'weak'};draw()};
   $('full').onclick=()=>begin(-1);
   if(install)$('install').onclick=()=>{install.prompt();install=null;home()};
@@ -88,7 +106,7 @@ function weak(){
   app.innerHTML=`<h1 style="margin-top:20px">내 약점</h1>
   <div class="panel"><h2>과목별 정답률</h2>${subs.map(x=>{const all=x.ok+x.bad,p=all?Math.round(x.ok/all*100):0;return`<div class="row"><b>${esc(x.g)}</b><span>${all?`${p}% (${all}번 답함)`:'아직 안 풀었습니다'}</span></div><div class="meter"><i class="${p<60?'low':''}" style="width:${p}%"></i></div>`}).join('')}</div>
   ${n?`<button class="go" id="drill">약한 문제 ${n}개 풀기</button><p class="note">틀린 적이 있고 아직 익히지 못한 문제를 자주 틀린 순서로 냅니다.</p>`:'<p>지금은 약한 문제가 없습니다.</p>'}
-  ${bad.length?`<h2 style="margin-top:28px">자주 틀리는 단계</h2><p class="note">누르면 설명부터 다시 봅니다.</p><div class="list">${bad.map(x=>`<button data-s="${x.i}" ${isOpen(x.i)?'':'disabled'}><span><b class="n">${esc(x.s.name)}</b><small>${esc(x.s.g)}, ${esc(x.s.sub)}</small></span><small>${isOpen(x.i)?`정답률 ${Math.round(x.ok/(x.ok+x.bad)*100)}%`:'잠김'}</small></button>`).join('')}</div>`:''}
+  ${bad.length?`<h2 style="margin-top:28px">자주 틀리는 단계</h2><p class="note">누르면 설명부터 다시 봅니다.</p><div class="list">${bad.map(x=>`<button data-s="${x.i}"><span><b class="n">${esc(x.s.name)}</b><small>${esc(x.s.g)}, ${esc(x.s.sub)}</small></span><small>정답률 ${Math.round(x.ok/(x.ok+x.bad)*100)}%</small></button>`).join('')}</div>`:''}
   <button class="plain" id="home">처음으로</button>`;
   if(n)$('drill').onclick=()=>start(w.slice(0,n),null,true);
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S={view:'learn',stage:+b.dataset.s,card:0};draw()});
@@ -170,7 +188,7 @@ function score(){
   $('next').onclick=()=>{S={view:'home'};draw()};$('again').onclick=()=>begin(S.exam);
 }
 const hold=()=>{try{S.view==='exam'?localStorage.setItem(EX,JSON.stringify(S)):localStorage.removeItem(EX)}catch{}};
-function draw(){clearInterval(tick);hold();if(S.view==='exam'){if(Date.now()>=S.until)return submit();tick=setInterval(()=>{if(Date.now()>=S.until)submit();else $('clock').textContent=left()},1e3)}({home,weak,learn,play,exam,score,won:end,lost:end})[S.view]();if(S.view!=='play'||S.pick===null)scrollTo(0,0)}
+function draw(){clearInterval(tick);hold();if(S.view==='exam'){if(Date.now()>=S.until)return submit();tick=setInterval(()=>{if(Date.now()>=S.until)submit();else $('clock').textContent=left()},1e3)}({home,weak,learn,play,exam,score,won:end,lost:end})[S.view]();if(S.view!=='play'||S.pick===null)scrollTo(0,0);cue()}
 addEventListener('keydown',e=>{if(S.view==='play'&&S.pick===null&&/^[1-4]$/.test(e.key))answer(S.opts[e.key-1])});
 async function sync(){
   try{
@@ -195,8 +213,10 @@ async function boot(d){
   [...stages,...exams].forEach(s=>s.qs.forEach(q=>Q[q[0]]=q));
   try{const e=JSON.parse(localStorage.getItem(EX));if(e?.ids.every(i=>Q[i]))S=e}catch{}
   if(d?.S&&[...(d.S.queue||[]),...(d.S.ids||[])].every(i=>Q[i]))S=d.S;
-  draw();sync();
+  draw();sync();if(!mute)load();
 }
+const lit=()=>$('snd').setAttribute('aria-pressed',!mute);lit();
+$('snd').onclick=async()=>{mute=!mute;try{mute?localStorage.setItem(MUTE,1):localStorage.removeItem(MUTE)}catch{}lit();if(out)out.gain.value=mute?0:VOL;if(!mute){await load();sound('click')}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;if(S.view==='home'&&stages.length)home()});
 if(!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data??{});

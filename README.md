@@ -11,7 +11,7 @@
 
 ## 노는 방법
 
-1. **단계를 고릅니다.** 과목마다 첫 단계가 열려 있고, 한 단계를 막으면 다음 단계가 열립니다.
+1. **단계를 고릅니다.** 33단계가 모두 열려 있어 아무 데서나 시작할 수 있습니다.
 2. **설명 카드 3장을 읽습니다.** 어려운 용어를 건물 주소, 경비, 자물쇠 같은 일상의 말로 풀었습니다.
 3. **5문제를 풉니다.** 방어막은 3개입니다. 틀릴 때마다 너구리가 서버로 다가오고, 세 번 틀리면 뚫립니다.
 4. **틀린 문제는 그 판에서 다시 나옵니다.** 모두 맞혀야 단계를 막은 것으로 칩니다.
@@ -45,6 +45,12 @@ PC에서는 숫자 키 `1`~`4`로도 답을 고를 수 있습니다(모의고사
 - 제출해야 채점하며, 안 푼 문제는 틀린 것으로 칩니다. 시간이 끝나면 그때까지 고른 답으로 자동 제출됩니다.
 - 틀린 문제는 정답과 해설을 보여 주고, 다음 날 복습에 넣습니다. 실전 모의고사에서 안 푼 문제는 복습에 넣지 않습니다.
 - 필기 합격 기준은 다섯 과목 평균 60점 이상, 과목마다 40점 이상입니다.
+
+### 소리
+
+맞히면 벨이 울리고 풀수록 음이 높아집니다. 틀리면 너구리 발소리가 다가옵니다. 모의고사에서는 답이 새지 않도록 무엇을 골라도 같은 소리가 납니다.
+
+오른쪽 위 스피커 버튼으로 끄고 켭니다. 한 번 끄면 그 브라우저에서는 계속 꺼져 있습니다.
 
 ## 들어 있는 내용
 
@@ -90,6 +96,7 @@ python -m http.server 8000
 | `index.html` | 게임 전체(화면, 그림, 규칙). 프레임워크 없는 HTML, CSS, JavaScript |
 | `stages.json` | 33개 단계의 설명 카드와 문제 |
 | `exam.json` | 과목별 시험용 문제 |
+| `js/sfx.js`, `assets/sfx/` | 효과음 재생 코드와 녹음. 여러 프로젝트가 함께 쓰는 라이브러리의 복사본이라 여기서 고치지 않습니다 |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | 앱 설치와 오프라인 실행 |
 | `docs/` | 이 문서에 쓰는 화면 사진 |
 
@@ -107,7 +114,7 @@ python -m http.server 8000
 - 문제 ID는 두 파일을 통틀어 겹치면 안 됩니다. 진도가 ID로 저장되므로 이미 있는 ID는 바꾸지 않습니다.
 - 기출 원문은 옮기지 않고 새로 씁니다.
 
-단계 하나는 아래 모양이며 `stages.json`에 넣습니다. 바로 앞 단계를 막아야 열리므로 같은 과목(`g`)끼리 붙여 둡니다.
+단계 하나는 아래 모양이며 `stages.json`에 넣습니다. 단계를 막으면 나오는 "다음 단계"가 바로 뒤 단계로 이어지므로 같은 과목(`g`)끼리 붙여 둡니다.
 
 ```json
 {
@@ -119,3 +126,21 @@ python -m http.server 8000
   "qs": [["n1a", "질문", ["정답", "오답", "오답", "오답"], "해설"]]
 }
 ```
+
+## 효과음 출처
+
+코드는 MIT 라이선스(`LICENSE`)이고, `assets/sfx/`의 녹음은 아래 라이선스를 따릅니다. 녹음은 필요한 구간만 잘라 모노 mp3로 바꾸고 음량을 맞췄습니다.
+
+| 파일 | 원본 | 만든 사람 | 라이선스 |
+|---|---|---|---|
+| `handbell-g6.mp3` | Hand Bells, G, Single.wav, https://freesound.org/s/339818/ | InspectorJ (www.jshaw.co.uk) | CC BY 4.0 |
+| `handbell-b6.mp3` | Hand Bells, B, Single.wav, https://freesound.org/s/339809/ | InspectorJ (www.jshaw.co.uk) | CC BY 4.0 |
+| `sleigh-bells.mp3` | Sleigh Bells, Long, A.wav, https://freesound.org/s/402521/ | InspectorJ (www.jshaw.co.uk) | CC BY 4.0 |
+| `page-*`, `soft-thud`, `latch-click`, `footstep-*` | 50 RPG sound effects, https://opengameart.org/content/50-rpg-sound-effects | Kenney (www.kenney.nl) | CC0 |
+| `ui-click.mp3` | Light Switch 2, https://freesound.org/s/496329/ | Crinkem | CC0 |
+| `wind-chime.mp3` | wind chimes - single 04.wav, https://freesound.org/s/398496/ | Anthousai | CC0 |
+| `cloth-sit.mp3` | Clothing Ruffle 04.wav, https://freesound.org/s/641387/ | WhiteFire43 | CC0 |
+| `water-splash.mp3` | 6 Short water splashes, https://opengameart.org/content/6-short-water-splashes | ezwa | CC0 |
+
+- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
