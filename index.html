@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>너구리 막기</title>
+<meta name="description" content="정보보안기사 필기 다섯 과목을 게임으로 공부하는 퀴즈. 33단계와 과목별 모의고사, 총 265문제.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f3d3e;--deep:#0a2c2d;--cream:#fff3d9;--ink:#1b2a2a;--red:#f2545b;--mint:#9fd8cb;--ok:#2f8f6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cream);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:720px;margin:auto;padding:0 16px 48px}
+h1,h2,b.n{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:36px}h2{font-size:26px}p{margin:8px 0}
+#scene{display:block;width:100%;max-width:720px;margin:auto;background:var(--deep)}
+#thief{transition:transform .5s}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:48px;padding:12px 16px;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--red);color:#2a0608;font-weight:700;width:100%;text-align:center;margin-top:16px}
+.plain{background:none;text-decoration:underline;padding:12px 0}
+.panel{background:var(--cream);color:var(--ink);border-radius:18px;padding:20px;margin-top:16px}
+.list{display:grid;gap:10px;margin-top:16px}
+.list button{background:var(--deep);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.list button:disabled{opacity:.55;cursor:default}
+.list b.n{font-size:21px;display:block}.list small,.note{font-size:14px;color:var(--mint)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{background:#fff;color:var(--ink);border:2px solid #d9c9a3}
+.opts .right{background:var(--ok);border-color:var(--ok);color:#fff}.opts .wrong{background:#ffd9d9;border-color:var(--red)}
+.opts [aria-pressed=true]{background:var(--mint);border-color:#14524f}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.two button{background:var(--deep);text-align:center;font-weight:700}.two #fwd{background:var(--red);color:#2a0608}.two button:disabled{opacity:.5}
+.bar{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:700}
+@media(prefers-reduced-motion:reduce){#thief{transition:none}}
+</style></head><body>
+<svg id="scene" viewBox="0 0 360 150" role="img" aria-label="서버로 다가오는 너구리 도둑">
+<circle cx="290" cy="30" r="16" fill="#fff3d9"/><g fill="#9fd8cb"><circle cx="40" cy="24" r="1.5"/><circle cx="110" cy="38" r="1.5"/><circle cx="180" cy="18" r="1.5"/><circle cx="235" cy="44" r="1.5"/></g>
+<path d="M0 96Q70 58 150 92T360 76V150H0Z" fill="#14524f"/><path d="M0 118Q120 104 360 116V150H0Z" fill="#1d6b60"/>
+<g transform="translate(296 58)"><ellipse cx="22" cy="68" rx="32" ry="5" fill="#0a2c2d" opacity=".5"/><rect width="44" height="66" rx="6" fill="#fff3d9"/><path d="M34 0h4q6 0 6 6v54q0 6-6 6h-4Z" fill="#dcc896"/><g fill="#1b2a2a"><rect x="6" y="40" width="26" height="5" rx="2"/><rect x="6" y="50" width="26" height="5" rx="2"/><circle cx="13" cy="18" r="3"/><circle cx="26" cy="18" r="3"/><path id="mouth" d="M14 27q5 5 11 0" fill="none" stroke="#1b2a2a" stroke-width="2.5" stroke-linecap="round"/></g></g>
+<g id="thief"><g transform="translate(6 66)"><ellipse cx="30" cy="62" rx="28" ry="4" fill="#0a2c2d" opacity=".5"/><path d="M12 46Q-8 44-2 24q6 4 10 12Z" fill="#6d6a75"/><path d="M-2 24q2 1 5 5l-6 6q-1-6 1-11Z" fill="#2b2930"/><ellipse cx="28" cy="46" rx="18" ry="16" fill="#8d8a96"/><ellipse cx="32" cy="49" rx="10" ry="11" fill="#cfccd6"/><path d="M18 8l3-11 9 7ZM48 8l-3-11-9 7Z" fill="#6d6a75"/><ellipse cx="33" cy="16" rx="19" ry="16" fill="#8d8a96"/><path d="M15 15q18-10 36 0-3 10-11 8-7-4-14 0-9 2-11-8Z" fill="#2b2930"/><circle cx="25" cy="16" r="3" fill="#fff"/><circle cx="41" cy="16" r="3" fill="#fff"/><circle cx="26" cy="16" r="1.4"/><circle cx="42" cy="16" r="1.4"/><ellipse cx="33" cy="25" rx="3" ry="2.2" fill="#2b2930"/><path d="M4 34q10-8 14 4l-2 18q-16 2-14-10Z" fill="#f2545b"/><rect x="18" y="58" width="9" height="5" rx="2" fill="#2b2930"/><rect x="32" y="58" width="9" height="5" rx="2" fill="#2b2930"/></g></g>
+</svg>
+<main id="app" aria-live="polite"><h1 style="margin-top:20px">너구리 막기</h1><p>불러오는 중입니다.</p></main>
+<script>{
+const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const LIFE=3,GAP=[0,1,3,7,14],DAY=864e5,KEY='raccoon1';
+let stages=[],exams=[],tick=0,Q={},ref=null,made=false,chain=Promise.resolve(),saved='진도는 이 브라우저에만 저장됩니다';
+let P={cards:{},stages:{},exams:{}},S={view:'home'};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/DAY)};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KINDS=['cards','stages','exams'],body=()=>({cards:P.cards,stages:P.stages,exams:P.exams}),keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const push=part=>{part=JSON.parse(JSON.stringify(part));chain=chain.then(async()=>{if(!ref)return;if(made)await ref.update(part);else{await ref.set(JSON.parse(JSON.stringify(body())));made=true}saved=SYNCED}).catch(()=>{saved='계정에 저장하지 못했습니다. 이 기기에만 저장됩니다'}).then(()=>{if($('saved'))$('saved').textContent=saved});return chain};
+const SYNCED='내 진도는 내 계정에만 저장되고, 폰과 PC에서 이어집니다';
+const save=(k,id,v)=>{P[k][id]={...v,t:Date.now()};keep();if(ref)push({[k]:{[id]:P[k][id]}})};
+const due=()=>Object.keys(P.cards).filter(i=>Q[i]&&P.cards[i].due<=today());
+const thief=n=>{$('thief').setAttribute('style','transform:translateX('+n+'px)');$('mouth').setAttribute('d',n>150?'M14 30q5-5 11 0':'M14 27q5 5 11 0')};
+const deal=()=>{S.opts=mix([0,1,2,3]);S.pick=null};
+const start=(ids,stage)=>{S={view:'play',stage,queue:mix(ids),life:LIFE,total:ids.length,done:0,miss:[]};deal();draw()};
+
+function home(){
+  thief(0);const d=due(),groups=[...new Set(stages.map(s=>s.g))],known=Object.values(P.cards).filter(c=>c.box>1).length;
+  app.innerHTML=`<h1 style="margin-top:20px">너구리 막기</h1><p>문제를 맞히면 서버를 노리는 너구리가 물러납니다. 세 번 틀리면 뚫립니다.</p>
+  ${d.length?`<button class="go" id="review">오늘 복습 ${d.length}문제</button>`:''}
+  <div class="bar"><span>막은 단계 ${stages.filter(s=>P.stages[s.id]).length}/${stages.length}</span><span>익힌 문제 ${known}/${Object.keys(Q).length}</span></div>
+  ${groups.map(g=>`<h2 style="margin-top:28px">${esc(g)}</h2><div class="list">${stages.map((s,i)=>{if(s.g!==g)return"";const open=!i||stages[i-1].g!==g||P.stages[stages[i-1].id],c=P.stages[s.id];return`<button data-s="${i}" ${open?'':'disabled'}><span><b class="n">${esc(s.name)}</b><small>${esc(s.sub)}</small></span><small>${c?(c.miss?'막음':'완벽하게 막음'):open?'도전':'잠김'}</small></button>`}).join('')}</div>`).join('')}
+  <h2 style="margin-top:28px">기출식 모의고사</h2><p class="note">자주 나오는 유형으로 새로 쓴 문제입니다. 20문제, 30분, 다 풀어야 채점합니다. 다섯 과목 평균 60점, 과목마다 40점 이상이면 합격입니다.</p>
+  <div class="list">${exams.map((x,i)=>{const r=P.exams[x.id];return`<button data-e="${i}"><b class="n">${esc(x.g)}</b><small>${r?`최근 ${r.last}점, 최고 ${r.best}점`:'시험 보기'}</small></button>`}).join('')}</div>
+  <p class="note" id="saved">${saved}</p>`;
+  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>begin(+b.dataset.e));
+  if(d.length)$('review').onclick=()=>start(mix(d).slice(0,10),null);
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S={view:'learn',stage:+b.dataset.s,card:0};draw()});
+}
+function learn(){
+  thief(40);const s=stages[S.stage],c=s.learn[S.card],last=S.card===s.learn.length-1;
+  app.innerHTML=`<div class="bar"><span>${esc(s.name)}</span><span>${S.card+1}/${s.learn.length}</span></div><div class="panel"><h2>${esc(c[0])}</h2><p>${esc(c[1])}</p></div>
+  <button class="go" id="next">${last?'너구리 막으러 가기':'다음'}</button><button class="plain" id="back">${S.card?'이전':'처음으로'}</button>`;
+  $('next').onclick=()=>{if(last)start(s.qs.map(q=>q[0]),S.stage);else{S.card++;draw()}};
+  $('back').onclick=()=>{if(S.card)S.card--;else S={view:'home'};draw()};
+}
+function play(){
+  thief(60+(LIFE-S.life)*55);const q=Q[S.queue[0]],a=S.pick;
+  app.innerHTML=`<div class="bar"><span>남은 문제 ${S.queue.length-(a===0?1:0)}</span><span>방어막 ${S.life}/${LIFE}</span></div>
+  <div class="panel"><h2 style="font-size:22px;line-height:1.35">${esc(q[1])}</h2><div class="opts">${S.opts.map(o=>`<button data-o="${o}" ${a===null?'':'disabled'} class="${a===null?'':o===0?'right':o===a?'wrong':''}">${esc(q[2][o])}</button>`).join('')}</div>
+  ${a===null?'':`<p><b>${a===0?'맞았습니다.':'아깝습니다. 이 문제는 잠시 뒤 다시 나옵니다.'}</b> ${esc(q[3])}</p>`}</div>
+  ${a===null?'<button class="plain" id="quit">그만하기</button>':'<button class="go" id="next">계속</button>'}`;
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+  if(a===null)$('quit').onclick=()=>{S={view:'home'};draw()};else{$('next').onclick=next;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}
+}
+function answer(o){
+  if(S.pick!==null)return;S.pick=o;const id=S.queue[0],c=P.cards[id]||{box:0,ok:0,bad:0},first=!S.miss.includes(id);
+  if(o===0){if(first){const box=Math.min(c.box+1,4);save('cards',id,{box,ok:c.ok+1,bad:c.bad,due:today()+GAP[box]})}}
+  else{S.life--;if(first)S.miss.push(id);save('cards',id,{box:0,ok:c.ok,bad:c.bad+1,due:today()+1})}
+  draw();
+}
+function next(){
+  const id=S.queue.shift();if(S.pick!==0)S.queue.push(id);
+  if(S.life<=0)S.view='lost';
+  else if(!S.queue.length){S.view='won';if(S.stage!==null){const k=stages[S.stage].id,old=P.stages[k];save('stages',k,{miss:old?Math.min(old.miss,S.miss.length):S.miss.length})}}
+  else deal();
+  draw();
+}
+function end(){
+  const w=S.view==='won',more=w&&S.stage!==null&&stages[S.stage+1]?.g===stages[S.stage].g;thief(w?-80:225);
+  app.innerHTML=`<h1 style="margin-top:20px">${w?'막아냈습니다':'서버가 뚫렸습니다'}</h1><p>${w?(S.miss.length?'헷갈린 문제는 내일 복습에 다시 나옵니다.':'한 번도 안 틀렸습니다.'):'괜찮습니다. 아래만 다시 보고 한 번 더 하면 됩니다.'}</p>
+  ${S.miss.length?`<div class="panel"><h2>헷갈린 것</h2>${S.miss.map(i=>`<p><b>${esc(Q[i][1])}</b><br>${esc(Q[i][2][0])}. ${esc(Q[i][3])}</p>`).join('')}</div>`:''}
+  <button class="go" id="next">${w?(more?'다음 단계':'처음으로'):'다시 하기'}</button>${w&&!more?'':'<button class="plain" id="home">처음으로</button>'}`;
+  $('next').onclick=()=>{if(w)S=more?{view:'learn',stage:S.stage+1,card:0}:{view:'home'};else if(S.stage!==null)return start(stages[S.stage].qs.map(q=>q[0]),S.stage);else return start(S.miss,null);draw()};
+  if($('home'))$('home').onclick=()=>{S={view:'home'};draw()};
+}
+function grade(id,ok){const c=P.cards[id]||{box:0,ok:0,bad:0},box=ok?Math.min(c.box+1,4):0;save('cards',id,{box,ok:c.ok+(ok?1:0),bad:c.bad+(ok?0:1),due:today()+(ok?GAP[box]:1)})}
+function begin(e){
+  const x=exams[e],basic=stages.filter(s=>s.g===x.g).flatMap(s=>s.qs);
+  const ids=mix([...mix(x.qs).slice(0,15),...mix(basic).slice(0,5)]).map(q=>q[0]);
+  S={view:'exam',exam:e,ids,at:0,ans:{},ord:Object.fromEntries(ids.map(i=>[i,mix([0,1,2,3])])),until:Date.now()+18e5};draw();
+}
+const left=()=>{const t=Math.max(0,Math.ceil((S.until-Date.now())/1e3));return`${t/60|0}:${String(t%60).padStart(2,'0')}`};
+function exam(){
+  thief(60);const id=S.ids[S.at],q=Q[id],n=S.ids.filter(i=>i in S.ans).length,last=S.at===S.ids.length-1;
+  app.innerHTML=`<div class="bar"><span>${S.at+1}번 / ${S.ids.length}</span><span>남은 시간 <span id="clock">${left()}</span></span></div>
+  <div class="panel"><h2 style="font-size:22px;line-height:1.35">${esc(q[1])}</h2><div class="opts">${S.ord[id].map(o=>`<button data-o="${o}" aria-pressed="${S.ans[id]===o}">${esc(q[2][o])}</button>`).join('')}</div></div>
+  <div class="two"><button id="prev" ${S.at?'':'disabled'}>이전</button><button id="fwd">${last?'제출하기':S.ans[id]===undefined?'건너뛰기':'다음'}</button></div>
+  <p class="note" id="msg" role="status">${n}문제 풀었습니다</p><button class="plain" id="quit">그만하기 (채점 안 함)</button>`;
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.ans[id]=+b.dataset.o;draw()});
+  $('prev').onclick=()=>{S.at--;draw()};
+  $('fwd').onclick=()=>{if(!last){S.at++;return draw()}const no=S.ids.findIndex(i=>!(i in S.ans));if(no>=0&&!S.sure){S.sure=1;$('msg').textContent=`안 푼 문제가 ${S.ids.length-n}개 있습니다. 한 번 더 누르면 그대로 제출합니다.`;return}submit()};
+  $('quit').onclick=()=>{S={view:'home'};draw()};
+}
+function submit(){
+  const hit=S.ids.filter(i=>S.ans[i]===0).length,score=Math.round(hit/S.ids.length*100),x=exams[S.exam],old=P.exams[x.id];
+  S.ids.forEach(i=>grade(i,S.ans[i]===0));save('exams',x.id,{last:score,best:Math.max(score,old?.best||0),n:(old?.n||0)+1});
+  S.view='score';S.score=score;draw();
+}
+function score(){
+  const p=S.score,bad=S.ids.filter(i=>S.ans[i]!==0);thief(p>=60?-80:p>=40?140:225);
+  app.innerHTML=`<h1 style="margin-top:20px">${p}점</h1><p>${p>=60?'합격선인 60점을 넘었습니다.':p>=40?'과락은 면했지만 평균 60점에는 모자랍니다.':'40점 미만이라 실제 시험이면 과락입니다. 단계별 설명을 먼저 보고 다시 도전하세요.'}</p>
+  ${bad.length?`<div class="panel"><h2>틀린 문제 ${bad.length}개</h2><p>내일 복습에 다시 나옵니다.</p>${bad.map(i=>`<p><b>${esc(Q[i][1])}</b><br>${i in S.ans?`고른 답: ${esc(Q[i][2][S.ans[i]])}`:'안 풀었습니다'}<br>정답: ${esc(Q[i][2][0])}<br>${esc(Q[i][3])}</p>`).join('')}</div>`:''}
+  <button class="go" id="next">처음으로</button><button class="plain" id="again">다시 보기</button>`;
+  $('next').onclick=()=>{S={view:'home'};draw()};$('again').onclick=()=>begin(S.exam);
+}
+function draw(){clearInterval(tick);if(S.view==='exam'){if(Date.now()>=S.until)return submit();tick=setInterval(()=>{if(Date.now()>=S.until)submit();else $('clock').textContent=left()},1e3)}({home,learn,play,exam,score,won:end,lost:end})[S.view]();if(S.view!=='play'||S.pick===null)scrollTo(0,0)}
+addEventListener('keydown',e=>{if(S.view==='play'&&S.pick===null&&/^[1-4]$/.test(e.key))answer(S.opts[e.key-1])});
+async function sync(){
+  try{
+    const use=window.claude?.use;if(!use)return;
+    const [d,u]=await Promise.all([use('db'),use('user')]),uid=await u?.id();if(!d||!uid)return;
+    const mine=d.doc('data/users/'+uid+'/progress'),snap=await mine.get(),old=snap.data()||{};
+    if(snap.metadata?.fromCache)return;
+    const past={};
+    if(!snap.exists&&await u.isOwner())for(const k of KINDS){past[k]={};(await d.collection(k).get()).docs.forEach(x=>past[k][x.id]=x.data())}
+    if(P.uid&&P.uid!==uid){P={cards:{},stages:{},exams:{}};S={view:'home'};draw()}
+    P.uid=uid;const part={};
+    for(const k of KINDS){
+      for(const src of[old[k]||{},past[k]||{}])for(const i in src)if((P[k][i]?.t??-1)<(src[i].t||0))P[k][i]={...src[i]};
+      for(const i in P[k])if((P[k][i].t||0)>(old[k]?.[i]?.t??-1))(part[k]??={})[i]=P[k][i];
+    }
+    made=snap.exists;ref=mine;saved=SYNCED;keep();if(Object.keys(part).length)push(part);
+  }catch{saved='계정에 저장하지 못했습니다. 이 기기에만 저장됩니다'}
+  if(S.view==='home')home();
+}
+async function boot(d){
+  try{const r=await fetch('stages.json');if(!r.ok)throw 0;stages=await r.json();const x=await fetch('exam.json');if(!x.ok)throw 0;exams=await x.json()}catch{app.innerHTML='<h1 style="margin-top:20px">문제를 불러오지 못했습니다</h1><p>새로고침해 주세요.</p>';return}
+  [...stages,...exams].forEach(s=>s.qs.forEach(q=>Q[q[0]]=q));
+  if(d?.S&&[...(d.S.queue||[]),...(d.S.ids||[])].every(i=>Q[i]))S=d.S;
+  draw();sync();
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}</script></body></html>
