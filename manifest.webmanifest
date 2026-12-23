@@ -1,0 +1,15 @@
+{
+  "name": "너구리 막기 - 정보보안기사 필기 퀴즈",
+  "short_name": "너구리 막기",
+  "lang": "ko",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f3d3e",
+  "theme_color": "#0a2c2d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

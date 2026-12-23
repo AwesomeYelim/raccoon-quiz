@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>너구리 막기</title>
-<meta name="description" content="정보보안기사 필기 다섯 과목을 게임으로 공부하는 퀴즈. 33단계와 과목별 모의고사, 총 265문제.">
+<meta name="description" content="정보보안기사 필기 다섯 과목을 게임으로 공부하는 퀴즈. 33단계와 실전 모의고사, 총 265문제.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0a2c2d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0f3d3e;--deep:#0a2c2d;--cream:#fff3d9;--ink:#1b2a2a;--red:#f2545b;--mint:#9fd8cb;--ok:#2f8f6b}
@@ -26,6 +27,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .opts .right{background:var(--ok);border-color:var(--ok);color:#fff}.opts .wrong{background:#ffd9d9;border-color:var(--red)}
 .opts [aria-pressed=true]{background:var(--mint);border-color:#14524f}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.two button{background:var(--deep);text-align:center;font-weight:700}.two #fwd{background:var(--red);color:#2a0608}.two button:disabled{opacity:.5}
 .bar{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:700}
+.meter{height:10px;border-radius:5px;background:#dccda8;overflow:hidden;margin:4px 0 14px}.meter i{display:block;height:100%;background:var(--ok)}.meter .low{background:var(--red)}
+.row{display:flex;justify-content:space-between;gap:12px}
+details{margin-top:14px}summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:4px 0 12px}.nums button{background:var(--deep);padding:0;text-align:center}.nums .did{background:var(--mint);color:var(--ink)}.nums [aria-current]{outline:3px solid var(--red)}
 @media(prefers-reduced-motion:reduce){#thief{transition:none}}
 </style></head><body>
 <svg id="scene" viewBox="0 0 360 150" role="img" aria-label="서버로 다가오는 너구리 도둑">
@@ -37,8 +42,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <main id="app" aria-live="polite"><h1 style="margin-top:20px">너구리 막기</h1><p>불러오는 중입니다.</p></main>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const LIFE=3,GAP=[0,1,3,7,14],DAY=864e5,KEY='raccoon1';
-let stages=[],exams=[],tick=0,Q={},ref=null,made=false,chain=Promise.resolve(),saved='진도는 이 브라우저에만 저장됩니다';
+const LIFE=3,GAP=[0,1,3,7,14],DAY=864e5,KEY='raccoon1',EX=KEY+'-exam',FULL={n:100,min:150},PER=20;
+let install=null,stages=[],exams=[],tick=0,Q={},ref=null,made=false,chain=Promise.resolve(),saved='진도는 이 브라우저에만 저장됩니다';
 let P={cards:{},stages:{},exams:{}},S={view:'home'};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/DAY)};
@@ -50,20 +55,44 @@ const save=(k,id,v)=>{P[k][id]={...v,t:Date.now()};keep();if(ref)push({[k]:{[id]
 const due=()=>Object.keys(P.cards).filter(i=>Q[i]&&P.cards[i].due<=today());
 const thief=n=>{$('thief').setAttribute('style','transform:translateX('+n+'px)');$('mouth').setAttribute('d',n>150?'M14 30q5-5 11 0':'M14 27q5 5 11 0')};
 const deal=()=>{S.opts=mix([0,1,2,3]);S.pick=null};
-const start=(ids,stage)=>{S={view:'play',stage,queue:mix(ids),life:LIFE,total:ids.length,done:0,miss:[]};deal();draw()};
+const start=(ids,stage,weak)=>{S={view:'play',stage,weak,queue:mix(ids),life:LIFE,total:ids.length,done:0,miss:[]};deal();draw()};
+
+const rate=c=>c.bad/(c.ok+c.bad);
+const weakest=()=>Object.keys(P.cards).filter(i=>Q[i]&&P.cards[i].bad&&P.cards[i].box<2).sort((a,b)=>rate(P.cards[b])-rate(P.cards[a])||P.cards[b].bad-P.cards[a].bad);
+const sum=qs=>qs.reduce((a,q)=>{const c=P.cards[q[0]];if(c){a.ok+=c.ok;a.bad+=c.bad}return a},{ok:0,bad:0});
+const isOpen=i=>!i||stages[i-1].g!==stages[i].g||!!P.stages[stages[i-1].id];
 
 function home(){
   thief(0);const d=due(),groups=[...new Set(stages.map(s=>s.g))],known=Object.values(P.cards).filter(c=>c.box>1).length;
   app.innerHTML=`<h1 style="margin-top:20px">너구리 막기</h1><p>문제를 맞히면 서버를 노리는 너구리가 물러납니다. 세 번 틀리면 뚫립니다.</p>
   ${d.length?`<button class="go" id="review">오늘 복습 ${d.length}문제</button>`:''}
+  ${Object.keys(P.cards).length?'<div class="list"><button id="weak"><span><b class="n">내 약점</b><small>과목별 정답률과 자주 틀리는 단계</small></span><small>보기</small></button></div>':''}
   <div class="bar"><span>막은 단계 ${stages.filter(s=>P.stages[s.id]).length}/${stages.length}</span><span>익힌 문제 ${known}/${Object.keys(Q).length}</span></div>
-  ${groups.map(g=>`<h2 style="margin-top:28px">${esc(g)}</h2><div class="list">${stages.map((s,i)=>{if(s.g!==g)return"";const open=!i||stages[i-1].g!==g||P.stages[stages[i-1].id],c=P.stages[s.id];return`<button data-s="${i}" ${open?'':'disabled'}><span><b class="n">${esc(s.name)}</b><small>${esc(s.sub)}</small></span><small>${c?(c.miss?'막음':'완벽하게 막음'):open?'도전':'잠김'}</small></button>`}).join('')}</div>`).join('')}
-  <h2 style="margin-top:28px">기출식 모의고사</h2><p class="note">자주 나오는 유형으로 새로 쓴 문제입니다. 20문제, 30분, 다 풀어야 채점합니다. 다섯 과목 평균 60점, 과목마다 40점 이상이면 합격입니다.</p>
-  <div class="list">${exams.map((x,i)=>{const r=P.exams[x.id];return`<button data-e="${i}"><b class="n">${esc(x.g)}</b><small>${r?`최근 ${r.last}점, 최고 ${r.best}점`:'시험 보기'}</small></button>`}).join('')}</div>
+  ${groups.map(g=>`<h2 style="margin-top:28px">${esc(g)}</h2><div class="list">${stages.map((s,i)=>{if(s.g!==g)return"";const open=isOpen(i),c=P.stages[s.id];return`<button data-s="${i}" ${open?'':'disabled'}><span><b class="n">${esc(s.name)}</b><small>${esc(s.sub)}</small></span><small>${c?(c.miss?'막음':'완벽하게 막음'):open?'도전':'잠김'}</small></button>`}).join('')}</div>`).join('')}
+  <h2 style="margin-top:28px">기출식 모의고사</h2><p class="note">자주 나오는 유형으로 새로 쓴 문제입니다. 제출해야 채점합니다. 다섯 과목 평균 60점, 과목마다 40점 이상이면 합격입니다.</p>
+  <div class="list"><button id="full"><span><b class="n">실전 모의고사</b><small>다섯 과목 ${FULL.n}문제, ${FULL.min}분</small></span><small>${P.exams.full?`최근 ${P.exams.full.last}점 ${P.exams.full.pass?'합격':'불합격'}, 최고 ${P.exams.full.best}점`:'시험 보기'}</small></button></div>
+  <p class="note">과목별 시험은 20문제, 30분입니다.</p><div class="list">${exams.map((x,i)=>{const r=P.exams[x.id];return`<button data-e="${i}"><b class="n">${esc(x.g)}</b><small>${r?`최근 ${r.last}점, 최고 ${r.best}점`:'시험 보기'}</small></button>`}).join('')}</div>
+  ${install?'<button class="go" id="install">홈 화면에 앱으로 설치</button>':''}
   <p class="note" id="saved">${saved}</p>`;
+  if($('weak'))$('weak').onclick=()=>{S={view:'weak'};draw()};
+  $('full').onclick=()=>begin(-1);
+  if(install)$('install').onclick=()=>{install.prompt();install=null;home()};
   app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>begin(+b.dataset.e));
   if(d.length)$('review').onclick=()=>start(mix(d).slice(0,10),null);
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S={view:'learn',stage:+b.dataset.s,card:0};draw()});
+}
+function weak(){
+  thief(40);const w=weakest(),n=Math.min(w.length,10);
+  const subs=exams.map(x=>({g:x.g,...sum([...x.qs,...stages.filter(s=>s.g===x.g).flatMap(s=>s.qs)])}));
+  const bad=stages.map((s,i)=>({s,i,...sum(s.qs)})).filter(x=>x.bad&&x.ok+x.bad>=3).sort((a,b)=>rate(b)-rate(a)||b.bad-a.bad).slice(0,5);
+  app.innerHTML=`<h1 style="margin-top:20px">내 약점</h1>
+  <div class="panel"><h2>과목별 정답률</h2>${subs.map(x=>{const all=x.ok+x.bad,p=all?Math.round(x.ok/all*100):0;return`<div class="row"><b>${esc(x.g)}</b><span>${all?`${p}% (${all}번 답함)`:'아직 안 풀었습니다'}</span></div><div class="meter"><i class="${p<60?'low':''}" style="width:${p}%"></i></div>`}).join('')}</div>
+  ${n?`<button class="go" id="drill">약한 문제 ${n}개 풀기</button><p class="note">틀린 적이 있고 아직 익히지 못한 문제를 자주 틀린 순서로 냅니다.</p>`:'<p>지금은 약한 문제가 없습니다.</p>'}
+  ${bad.length?`<h2 style="margin-top:28px">자주 틀리는 단계</h2><p class="note">누르면 설명부터 다시 봅니다.</p><div class="list">${bad.map(x=>`<button data-s="${x.i}" ${isOpen(x.i)?'':'disabled'}><span><b class="n">${esc(x.s.name)}</b><small>${esc(x.s.g)}, ${esc(x.s.sub)}</small></span><small>${isOpen(x.i)?`정답률 ${Math.round(x.ok/(x.ok+x.bad)*100)}%`:'잠김'}</small></button>`).join('')}</div>`:''}
+  <button class="plain" id="home">처음으로</button>`;
+  if(n)$('drill').onclick=()=>start(w.slice(0,n),null,true);
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S={view:'learn',stage:+b.dataset.s,card:0};draw()});
+  $('home').onclick=()=>{S={view:'home'};draw()};
 }
 function learn(){
   thief(40);const s=stages[S.stage],c=s.learn[S.card],last=S.card===s.learn.length-1;
@@ -83,7 +112,7 @@ function play(){
 }
 function answer(o){
   if(S.pick!==null)return;S.pick=o;const id=S.queue[0],c=P.cards[id]||{box:0,ok:0,bad:0},first=!S.miss.includes(id);
-  if(o===0){if(first){const box=Math.min(c.box+1,4);save('cards',id,{box,ok:c.ok+1,bad:c.bad,due:today()+GAP[box]})}}
+  if(o===0){if(first&&S.weak&&c.due>today())save('cards',id,{...c,ok:c.ok+1});else if(first){const box=Math.min(c.box+1,4);save('cards',id,{box,ok:c.ok+1,bad:c.bad,due:today()+GAP[box]})}}
   else{S.life--;if(first)S.miss.push(id);save('cards',id,{box:0,ok:c.ok,bad:c.bad+1,due:today()+1})}
   draw();
 }
@@ -99,40 +128,49 @@ function end(){
   app.innerHTML=`<h1 style="margin-top:20px">${w?'막아냈습니다':'서버가 뚫렸습니다'}</h1><p>${w?(S.miss.length?'헷갈린 문제는 내일 복습에 다시 나옵니다.':'한 번도 안 틀렸습니다.'):'괜찮습니다. 아래만 다시 보고 한 번 더 하면 됩니다.'}</p>
   ${S.miss.length?`<div class="panel"><h2>헷갈린 것</h2>${S.miss.map(i=>`<p><b>${esc(Q[i][1])}</b><br>${esc(Q[i][2][0])}. ${esc(Q[i][3])}</p>`).join('')}</div>`:''}
   <button class="go" id="next">${w?(more?'다음 단계':'처음으로'):'다시 하기'}</button>${w&&!more?'':'<button class="plain" id="home">처음으로</button>'}`;
-  $('next').onclick=()=>{if(w)S=more?{view:'learn',stage:S.stage+1,card:0}:{view:'home'};else if(S.stage!==null)return start(stages[S.stage].qs.map(q=>q[0]),S.stage);else return start(S.miss,null);draw()};
+  $('next').onclick=()=>{if(w)S=more?{view:'learn',stage:S.stage+1,card:0}:{view:'home'};else if(S.stage!==null)return start(stages[S.stage].qs.map(q=>q[0]),S.stage);else return start(S.miss,null,S.weak);draw()};
   if($('home'))$('home').onclick=()=>{S={view:'home'};draw()};
 }
 function grade(id,ok){const c=P.cards[id]||{box:0,ok:0,bad:0},box=ok?Math.min(c.box+1,4):0;save('cards',id,{box,ok:c.ok+(ok?1:0),bad:c.bad+(ok?0:1),due:today()+(ok?GAP[box]:1)})}
+const draws=x=>mix([...mix(x.qs).slice(0,15),...mix(stages.filter(s=>s.g===x.g).flatMap(s=>s.qs)).slice(0,PER-15)]).map(q=>q[0]);
 function begin(e){
-  const x=exams[e],basic=stages.filter(s=>s.g===x.g).flatMap(s=>s.qs);
-  const ids=mix([...mix(x.qs).slice(0,15),...mix(basic).slice(0,5)]).map(q=>q[0]);
-  S={view:'exam',exam:e,ids,at:0,ans:{},ord:Object.fromEntries(ids.map(i=>[i,mix([0,1,2,3])])),until:Date.now()+18e5};draw();
+  const full=e<0,ids=full?exams.flatMap(draws):draws(exams[e]);
+  S={view:'exam',exam:e,full,ids,at:0,ans:{},ord:Object.fromEntries(ids.map(i=>[i,mix([0,1,2,3])])),until:Date.now()+(full?FULL.min:30)*6e4};draw();
 }
 const left=()=>{const t=Math.max(0,Math.ceil((S.until-Date.now())/1e3));return`${t/60|0}:${String(t%60).padStart(2,'0')}`};
 function exam(){
-  thief(60);const id=S.ids[S.at],q=Q[id],n=S.ids.filter(i=>i in S.ans).length,last=S.at===S.ids.length-1;
-  app.innerHTML=`<div class="bar"><span>${S.at+1}번 / ${S.ids.length}</span><span>남은 시간 <span id="clock">${left()}</span></span></div>
+  thief(60);const id=S.ids[S.at],q=Q[id],n=S.ids.filter(i=>i in S.ans).length,last=S.at===S.ids.length-1;let sure=0;
+  app.innerHTML=`${S.full?`<p class="note" style="margin-bottom:0">${esc(exams[S.at/PER|0].g)}</p>`:''}<div class="bar"><span>${S.at+1}번 / ${S.ids.length}</span><span>남은 시간 <span id="clock">${left()}</span></span></div>
   <div class="panel"><h2 style="font-size:22px;line-height:1.35">${esc(q[1])}</h2><div class="opts">${S.ord[id].map(o=>`<button data-o="${o}" aria-pressed="${S.ans[id]===o}">${esc(q[2][o])}</button>`).join('')}</div></div>
   <div class="two"><button id="prev" ${S.at?'':'disabled'}>이전</button><button id="fwd">${last?'제출하기':S.ans[id]===undefined?'건너뛰기':'다음'}</button></div>
-  <p class="note" id="msg" role="status">${n}문제 풀었습니다</p><button class="plain" id="quit">그만하기 (채점 안 함)</button>`;
+  <p class="note" id="msg" role="status">${n}문제 풀었습니다</p>${S.full?`<details ${S.grid?'open':''}><summary>문제 번호로 이동</summary>${exams.map((x,k)=>`<p class="note">${esc(x.g)}</p><div class="nums">${S.ids.slice(k*PER,k*PER+PER).map((q,j)=>{const m=k*PER+j;return`<button data-n="${m}" class="${q in S.ans?'did':''}" ${m===S.at?'aria-current="true"':''} aria-label="${m+1}번, ${q in S.ans?'풀었음':'안 풀었음'}">${m+1}</button>`}).join('')}</div>`).join('')}</details>`:''}<button class="plain" id="quit">그만하기 (채점 안 함)</button>`;
   app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.ans[id]=+b.dataset.o;draw()});
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.at=+b.dataset.n;S.grid=false;draw()});
+  if(S.full)app.querySelector('details').ontoggle=e=>{S.grid=e.target.open};
   $('prev').onclick=()=>{S.at--;draw()};
-  $('fwd').onclick=()=>{if(!last){S.at++;return draw()}const no=S.ids.findIndex(i=>!(i in S.ans));if(no>=0&&!S.sure){S.sure=1;$('msg').textContent=`안 푼 문제가 ${S.ids.length-n}개 있습니다. 한 번 더 누르면 그대로 제출합니다.`;return}submit()};
-  $('quit').onclick=()=>{S={view:'home'};draw()};
+  $('fwd').onclick=()=>{if(!last){S.at++;return draw()}const no=S.ids.findIndex(i=>!(i in S.ans));if(no>=0&&sure!==2){sure=2;$('msg').textContent=`안 푼 문제가 ${S.ids.length-n}개 있습니다. 한 번 더 누르면 그대로 제출합니다.`;return}submit()};
+  $('quit').onclick=()=>{if(S.full&&sure!==1){sure=1;$('msg').textContent='그만두면 지금까지 고른 답이 사라집니다. 한 번 더 누르면 그만둡니다.';$('msg').scrollIntoView({block:'center'});return}S={view:'home'};draw()};
 }
 function submit(){
-  const hit=S.ids.filter(i=>S.ans[i]===0).length,score=Math.round(hit/S.ids.length*100),x=exams[S.exam],old=P.exams[x.id];
-  S.ids.forEach(i=>grade(i,S.ans[i]===0));save('exams',x.id,{last:score,best:Math.max(score,old?.best||0),n:(old?.n||0)+1});
+  const right=ids=>ids.filter(i=>S.ans[i]===0).length,score=Math.round(right(S.ids)/S.ids.length*100),k=S.full?'full':exams[S.exam].id,old=P.exams[k];
+  S.parts=S.full?exams.map((x,j)=>({g:x.g,p:right(S.ids.slice(j*PER,j*PER+PER))/PER*100})):null;
+  S.pass=score>=60&&(S.parts||[]).every(x=>x.p>=40);
+  S.ids.forEach(i=>{if(!S.full||i in S.ans)grade(i,S.ans[i]===0)});
+  save('exams',k,{last:score,best:Math.max(score,old?.best||0),n:(old?.n||0)+1,...(S.full?{pass:S.pass}:{})});
   S.view='score';S.score=score;draw();
 }
+const wrong=ids=>ids.filter(i=>S.ans[i]!==0).map(i=>`<p><b>${esc(Q[i][1])}</b><br>${i in S.ans?`고른 답: ${esc(Q[i][2][S.ans[i]])}`:'안 풀었습니다'}<br>정답: ${esc(Q[i][2][0])}<br>${esc(Q[i][3])}</p>`).join('');
 function score(){
-  const p=S.score,bad=S.ids.filter(i=>S.ans[i]!==0);thief(p>=60?-80:p>=40?140:225);
-  app.innerHTML=`<h1 style="margin-top:20px">${p}점</h1><p>${p>=60?'합격선인 60점을 넘었습니다.':p>=40?'과락은 면했지만 평균 60점에는 모자랍니다.':'40점 미만이라 실제 시험이면 과락입니다. 단계별 설명을 먼저 보고 다시 도전하세요.'}</p>
-  ${bad.length?`<div class="panel"><h2>틀린 문제 ${bad.length}개</h2><p>내일 복습에 다시 나옵니다.</p>${bad.map(i=>`<p><b>${esc(Q[i][1])}</b><br>${i in S.ans?`고른 답: ${esc(Q[i][2][S.ans[i]])}`:'안 풀었습니다'}<br>정답: ${esc(Q[i][2][0])}<br>${esc(Q[i][3])}</p>`).join('')}</div>`:''}
+  const p=S.score,bad=S.ids.filter(i=>S.ans[i]!==0),fail=(S.parts||[]).filter(x=>x.p<40);thief(S.pass?-80:p>=40?140:225);
+  const say=S.full?(S.pass?'합격입니다. 평균 60점과 과목별 40점을 모두 넘었습니다.':fail.length?`불합격입니다. 40점 미만 과목이 있습니다: ${fail.map(x=>esc(x.g)).join(', ')}`:'불합격입니다. 과락은 없지만 평균 60점에 모자랍니다.'):p>=60?'합격선인 60점을 넘었습니다.':p>=40?'과락은 면했지만 평균 60점에는 모자랍니다.':'40점 미만이라 실제 시험이면 과락입니다. 단계별 설명을 먼저 보고 다시 도전하세요.';
+  app.innerHTML=`<h1 style="margin-top:20px">${S.full?'평균 ':''}${p}점</h1><p>${say}</p>
+  ${S.full?`<div class="panel"><h2>과목별 점수</h2>${S.parts.map(x=>`<div class="row"><b>${esc(x.g)}</b><span>${x.p}점${x.p<40?' (과락)':''}</span></div><div class="meter"><i class="${x.p<40?'low':''}" style="width:${x.p}%"></i></div>`).join('')}</div>`:''}
+  ${bad.length?`<div class="panel"><h2>틀린 문제 ${bad.length}개</h2><p>${S.full?'답을 고른 문제 중 틀린 것은 내일 복습에 나옵니다.':'내일 복습에 다시 나옵니다.'}</p>${S.full?exams.map((x,j)=>{const ids=S.ids.slice(j*PER,j*PER+PER),h=wrong(ids);return h?`<details><summary>${esc(x.g)} ${ids.filter(i=>S.ans[i]!==0).length}개</summary>${h}</details>`:''}).join(''):wrong(S.ids)}</div>`:''}
   <button class="go" id="next">처음으로</button><button class="plain" id="again">다시 보기</button>`;
   $('next').onclick=()=>{S={view:'home'};draw()};$('again').onclick=()=>begin(S.exam);
 }
-function draw(){clearInterval(tick);if(S.view==='exam'){if(Date.now()>=S.until)return submit();tick=setInterval(()=>{if(Date.now()>=S.until)submit();else $('clock').textContent=left()},1e3)}({home,learn,play,exam,score,won:end,lost:end})[S.view]();if(S.view!=='play'||S.pick===null)scrollTo(0,0)}
+const hold=()=>{try{S.view==='exam'?localStorage.setItem(EX,JSON.stringify(S)):localStorage.removeItem(EX)}catch{}};
+function draw(){clearInterval(tick);hold();if(S.view==='exam'){if(Date.now()>=S.until)return submit();tick=setInterval(()=>{if(Date.now()>=S.until)submit();else $('clock').textContent=left()},1e3)}({home,weak,learn,play,exam,score,won:end,lost:end})[S.view]();if(S.view!=='play'||S.pick===null)scrollTo(0,0)}
 addEventListener('keydown',e=>{if(S.view==='play'&&S.pick===null&&/^[1-4]$/.test(e.key))answer(S.opts[e.key-1])});
 async function sync(){
   try{
@@ -155,8 +193,11 @@ async function sync(){
 async function boot(d){
   try{const r=await fetch('stages.json');if(!r.ok)throw 0;stages=await r.json();const x=await fetch('exam.json');if(!x.ok)throw 0;exams=await x.json()}catch{app.innerHTML='<h1 style="margin-top:20px">문제를 불러오지 못했습니다</h1><p>새로고침해 주세요.</p>';return}
   [...stages,...exams].forEach(s=>s.qs.forEach(q=>Q[q[0]]=q));
+  try{const e=JSON.parse(localStorage.getItem(EX));if(e?.ids.every(i=>Q[i]))S=e}catch{}
   if(d?.S&&[...(d.S.queue||[]),...(d.S.ids||[])].every(i=>Q[i]))S=d.S;
   draw();sync();
 }
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;if(S.view==='home'&&stages.length)home()});
+if(!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }</script></body></html>
